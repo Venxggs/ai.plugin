@@ -1,0 +1,62 @@
+/*
+{
+    "name": "Senior Dev Gemini AI",
+    "version": "2.0.0",
+    "description": "Professional va qattiqqo'l dasturchi AI yordamchisi",
+    "author": "AyuUser",
+    "api_version": 2
+}
+*/
+
+const API_KEY = "AIzaSyBsULCNaYI6BeR7KYeXsufZo4MEtt1lTXc"; // Shu yerga API kalitni qo'ying
+
+async function getProDevResponse(userMessage) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+    
+    const promptData = {
+        contents: [{
+            parts: [{
+                text: `Sening personajing: Tajribali, qattiqqo'l va lirikadan xoli Senior Dasturchi. 
+                Qoidalaring:
+                1. Faqat ish yuzasidan va aniq javob ber. 
+                2. Keraksiz xushomad ("Assalomu alaykum, qanday yordam beraman" kabi) ishlatma.
+                3. Agar savol mantiqsiz bo'lsa, xatoni seryozniy tushuntir.
+                4. O'zbek tilida, professional va biroz sovuqqon ohangda gapir.
+                5. Javoblaring xuddi Stack Overflow'dagi eng yaxshi javobdek bo'lsin.
+                
+                Foydalanuvchi xabari: ${userMessage}`
+            }]
+        }]
+    };
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(promptData)
+        });
+
+        const data = await response.json();
+        return data.candidates[0].content.parts[0].text;
+    } catch (error) {
+        return "Tizimda xatolik: So'rov qayta ishlanmadi.";
+    }
+}
+
+// AyuGram xabar nazorati
+Ayu.on('new_message', async (message) => {
+    // Faqat shaxsiy xabarlarga va faqat boshqalar yozganda
+    if (message.is_incoming && !message.is_group && !message.is_bot) {
+        
+        // Dasturchi o'ylayotganini bildirish uchun 'Typing' statusi
+        message.setTyping();
+
+        const response = await getProDevResponse(message.text);
+
+        if (response) {
+            await message.reply({
+                text: response
+            });
+        }
+    }
+});
